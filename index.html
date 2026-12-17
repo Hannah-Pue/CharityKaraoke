@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Charity Karaoke Songlist</title>
+
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0a0607',
+            charcoal: '#140c0e',
+            crimsonBorder: '#3a1218',
+            crimson: {
+              500: '#dc2626',
+              600: '#b91c1c',
+              700: '#991b1b',
+              900: '#450a0a',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Deep obsidian background with subtle crimson radial glows */
+    body {
+      background-color: #0a0607;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(185, 28, 28, 0.22), transparent),
+        radial-gradient(ellipse 55% 40% at 88% 85%, rgba(153, 27, 27, 0.14), transparent),
+        radial-gradient(ellipse 45% 35% at 10% 70%, rgba(127, 29, 29, 0.12), transparent);
+      background-attachment: fixed;
+      color: #f5f5f5;
+      min-height: 100vh;
+    }
+
+    /* Smooth card hover glow */
+    .song-card {
+      background: linear-gradient(145deg, rgba(20, 12, 14, 0.96), rgba(14, 8, 10, 0.98));
+      border: 1px solid #3a1218;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .song-card:hover {
+      transform: translateY(-2px);
+      border-color: #b91c1c;
+      box-shadow: 0 8px 28px -8px rgba(220, 38, 38, 0.32), 0 0 0 1px rgba(220, 38, 38, 0.15);
+    }
+
+    /* Active filter pill glow */
+    .filter-pill-active {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border-color: #ef4444;
+      color: #ffffff;
+      box-shadow: 0 0 20px -2px rgba(220, 38, 38, 0.55);
+    }
+
+    /* Subtle animation for toast notification */
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-show {
+      display: flex !important;
+      animation: slideUpFade 0.22s ease-out forwards;
+    }
+
+    /* Subtle glow behind mic icon */
+    .mic-glow {
+      box-shadow: 0 0 28px rgba(220, 38, 38, 0.45);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0607;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3a1218;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #991b1b;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-700 selection:text-white overflow-x-hidden">
+  <!-- Main Container -->
+  <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- Header & Donation Info Section -->
+    <header class="text-center mb-10 sm:mb-12">
+      <!-- Glowing Icon -->
+      <div class="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-red-600/30 to-red-950/80 border border-red-600/40 mic-glow mb-5">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 sm:w-8 sm:h-8 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" x2="12" y1="19" y2="22" />
+        </svg>
+      </div>
+
+      <!-- Main Title -->
+      <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-3">
+        Charity Karaoke <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-red-500 to-rose-700">Songlist</span>
+      </h1>
+      <p class="text-sm sm:text-base text-stone-400 max-w-xl mx-auto mb-7">
+        Every donation goes to a great cause. Browse the songlist, pick a track, and copy it directly into your donation message!
+      </p>
+
+      <!-- Donation Tiers Banner -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto mb-5">
+        <!-- €5 Tier -->
+        <div class="rounded-2xl bg-charcoal/95 border border-crimsonBorder px-5 py-4 flex items-center gap-4 text-left shadow-lg">
+          <div class="shrink-0 w-12 h-12 rounded-xl bg-red-950/90 border border-red-700/50 flex items-center justify-center font-display font-bold text-red-400 text-lg">
+            €5
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-white text-base leading-tight">€5 Donation</h2>
+            <p class="text-xs sm:text-sm text-stone-400 mt-0.5">Pick 1 song from the list below</p>
+          </div>
+        </div>
+
+        <!-- €10 Tier -->
+        <div class="rounded-2xl bg-charcoal/95 border border-red-700/40 px-5 py-4 flex items-center gap-4 text-left shadow-lg relative overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-r from-red-600/10 to-transparent pointer-events-none"></div>
+          <div class="relative shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center font-display font-bold text-white text-lg shadow-md">
+            €10
+          </div>
+          <div class="relative">
+            <h2 class="font-display font-bold text-white text-base leading-tight">€10 Donation</h2>
+            <p class="text-xs sm:text-sm text-stone-300 mt-0.5">Free choice (any singable song not on the list)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Donation Notice Pill -->
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full bg-red-950/40 border border-red-800/50 px-4 py-2 text-xs sm:text-sm text-red-200">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4" />
+          <path d="M12 8h.01" />
+        </svg>
+        <span>Write the <strong>song title &amp; artist</strong> in your donation message!</span>
+      </div>
+    </header>
+
+    <!-- Controls Section: Search, Sort & Category Filters -->
+    <section class="mb-8 space-y-5">
+      <!-- Search Bar + Sort + Live Counter -->
+      <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-2xl">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-stone-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search by song title, artist, or genre..."
+            class="w-full rounded-xl bg-charcoal border border-crimsonBorder focus:border-red-600 focus:ring-2 focus:ring-red-600/30 outline-none pl-12 pr-10 py-3.5 text-sm sm:text-base text-white placeholder-stone-500 transition"
+          />
+          <!-- Clear Search Button -->
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="Clear search"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-red-950/60 transition"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Right Controls: Sort Dropdown + Song Counter -->
+        <div class="flex items-center justify-between md:justify-end gap-3">
+          <div class="relative">
+            <select
+              id="sortSelect"
+              aria-label="Sort songs"
+              class="appearance-none rounded-xl bg-charcoal border border-crimsonBorder focus:border-red-600 outline-none pl-4 pr-10 py-3 text-sm text-stone-200 cursor-pointer hover:border-red-800 transition"
+            >
+              <option value="default">Sort: Default</option>
+              <option value="title-asc">Title (A → Z)</option>
+              <option value="title-desc">Title (Z → A)</option>
+              <option value="artist-asc">Artist (A → Z)</option>
+            </select>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
+
+          <div class="rounded-xl bg-charcoal border border-crimsonBorder px-4 py-3 text-sm whitespace-nowrap">
+            <span id="songCount" class="font-display font-bold text-red-400">10</span>
+            <span id="songCountLabel" class="text-stone-400 ml-1">songs</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="categoryFilters" class="flex flex-wrap items-center gap-2 sm:gap-2.5" role="group" aria-label="Filter songs by category">
+        <!-- Buttons injected dynamically by JavaScript -->
+      </div>
+    </section>
+
+    <!-- Song Grid -->
+    <main>
+      <div id="songGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Song cards injected dynamically by JavaScript -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden rounded-2xl bg-charcoal/80 border border-dashed border-crimsonBorder px-6 py-14 text-center max-w-2xl mx-auto">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-red-950/60 border border-red-800/40 text-red-400 mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+          </svg>
+        </div>
+        <h3 id="emptyTitle" class="font-display text-xl font-bold text-white mb-2">
+          No songs added in this category yet
+        </h3>
+        <p id="emptyMessage" class="text-sm sm:text-base text-stone-400 max-w-md mx-auto">
+          Check back soon — or use a <span class="text-red-400 font-semibold">€10 Free Choice</span> donation to request any singable song!
+        </p>
+        <button
+          id="resetFiltersBtn"
+          type="button"
+          class="mt-6 inline-flex items-center gap-2 rounded-xl bg-red-950/80 hover:bg-red-800/80 border border-red-700/60 px-5 py-2.5 text-sm font-medium text-white transition"
+        >
+          Show All Songs
+        </button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-14 pt-6 border-t border-crimsonBorder/70 text-center text-xs sm:text-sm text-stone-500">
+      <p>Thank you for supporting the Charity Karaoke Stream ❤️</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification (replaces alert()) -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="hidden fixed bottom-6 left-1/2 z-50 items-center gap-2.5 rounded-full bg-gradient-to-r from-red-700 to-red-900 border border-red-400/50 px-5 py-3 text-sm font-semibold text-white shadow-2xl shadow-red-950/90 max-w-[90vw]"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+    <span id="toastText" class="truncate">Copied!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 🎵 EASY-TO-EDIT SONG LIST
+    // -------------------------------------------------------------------------
+    // To add a new song, simply copy one of the blocks below and paste it
+    // inside the `songs` array.
+    //
+    // Available categories:
+    //   "Anime" | "Kpop" | "Jpop" | "Disney" | "Videogame"
+    //
+    // Optional `extraTags`:
+    //   Add extra genres (e.g., ["Jpop"]) if a song should also appear when
+    //   filtering or searching for that genre.
+    // =========================================================================
+    const songs = [
+      {
+        title: "As If It's Your Last",
+        artist: "BLACKPINK",
+        category: "Kpop",
+      },
+      {
+        title: "How You Like That",
+        artist: "BLACKPINK",
+        category: "Kpop",
+      },
+      {
+        title: "Money",
+        artist: "LISA",
+        category: "Kpop",
+      },
+      {
+        title: "Lemonade",
+        artist: "aespa",
+        category: "Kpop",
+      },
+      {
+        title: "Drama",
+        artist: "aespa",
+        category: "Kpop",
+      },
+      {
+        title: "Ringo",
+        artist: "ITZY",
+        category: "Kpop",
+      },
+      {
+        title: "BANG BANG",
+        artist: "IVE",
+        category: "Kpop",
+      },
+      {
+        title: "Idol (Oshi no Ko Opening 1)",
+        artist: "YOASOBI",
+        category: "Anime",
+        extraTags: ["Jpop"], // Also searchable & filterable under Jpop
+      },
+      {
+        title: "Kuusou Mesorogiwi (Mirai Nikki Opening 1)",
+        artist: "Yousei Teikoku",
+        category: "Anime",
+      },
+      {
+        title: "Hero's Come Back!! (Naruto Shippuden Opening 1)",
+        artist: "nobodyknows+",
+        category: "Anime",
+      },
+      {
+        title: "Oblivion",
+        artist: "Eine Nacht",
+        category: "Anime",
+        extraTags: ["Dark Pop"],
+      },
+      {
+        title: "Catch catch",
+        artist: "Yena",
+        category: "Kpop",
+      },
+      {
+        title: "uh oh",
+        artist: "Gidle",
+        category: "Kpop",
+      },
+      {
+        title: "LOVE DIVE",
+        artist: "IVE",
+        category: "Kpop",
+      },
+      {
+        title: "Antifragile",
+        artist: "Le SSERafim",
+        category: "Kpop",
+      },
+      {
+        title: "sawadika",
+        artist: "Lisa",
+        category: "Kpop",
+      },
+      {
+        title: "More",
+        artist: "KDA",
+        category: "Videogame",
+        extraTags: ["League of Legends", "Kpop"],
+      },
+      {
+        title: "Jump",
+        artist: "Blackpink",
+        category: "Kpop",
+      },
+      {
+        title: "Bunny Bars",
+        artist: "Julien Bam",
+        category: "Videogame",
+        extraTags: ["Creator / Rap"],
+      },
+      {
+        title: "cry for me",
+        artist: "Ironmouse",
+        category: "Anime",
+        extraTags: ["VTuber"],
+      },
+      {
+        title: "Arent we all the worst",
+        artist: "Ironmouse",
+        category: "Anime",
+        extraTags: ["VTuber"],
+      },
+      {
+        title: "es war einmal im Dezember",
+        artist: "Anastasia",
+        category: "Disney",
+        extraTags: ["Classic"],
+      },
+      {
+        title: "Alles neu",
+        artist: "Peter fox",
+        category: "Videogame",
+        extraTags: ["German Classic"],
+      },
+      {
+        title: "Its me",
+        artist: "ILLIT",
+        category: "Kpop",
+      },
+      {
+        title: "Made my night",
+        artist: "Le SSERAFIM",
+        category: "Kpop",
+      },
+      {
+        title: "Wannabe",
+        artist: "ITZY",
+        category: "Kpop",
+      },
+      {
+        title: "Vengeance",
+        artist: "BIBI",
+        category: "Kpop",
+      },
+      {
+        title: "Hootie Frutti",
+        artist: "KATSEYE",
+        category: "Kpop",
+      },
+      {
+        title: "Gnarly",
+        artist: "Katseye",
+        category: "Kpop",
+      },
+      {
+        title: "perfect world",
+        artist: "Twice",
+        category: "Kpop",
+        extraTags: ["Jpop"],
+      },
+      {
+        title: "Boompala",
+        artist: "Le Sserafim",
+        category: "Kpop",
+      },
+
+      // --- Example: How to add another song later ---
+        if (!matchesCat) return false;
+        if (!q) return true;
+
+        const haystack = [
+          song.title,
+          song.artist,
+          song.category,
+          ...(Array.isArray(song.extraTags) ? song.extraTags : []),
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        return haystack.includes(q);
+      });
+
+      // Apply sorting
+      if (sortMode === "title-asc") {
+        return [...filtered].sort((a, b) => a.title.localeCompare(b.title));
+      }
+      if (sortMode === "title-desc") {
+        return [...filtered].sort((a, b) => b.title.localeCompare(a.title));
+      }
+      if (sortMode === "artist-asc") {
+        return [...filtered].sort(
+          (a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title)
+        );
+      }
+      return filtered;
+    }
+
+    /**
+     * Copies "Artist - Title" to the clipboard using document.execCommand('copy')
+     * so it works reliably inside iframes and local HTML files.
+     */
+    function copySongToClipboard(text) {
+      try {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = text;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        showToast(`Copied: ${text}`);
+      } catch (err) {
+        showToast("Could not copy automatically. Please copy manually.");
+      }
+    }
+
+    /**
+     * Displays the toast notification briefly.
+     */
+    function showToast(message) {
+      toastTextEl.textContent = message;
+      toastEl.classList.remove("toast-show");
+      // Force reflow so the animation replays on consecutive clicks
+      void toastEl.offsetWidth;
+      toastEl.classList.add("toast-show");
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.remove("toast-show");
+      }, 2400);
+    }
+
+    /**
+     * Renders the song cards grid or the empty state message.
+     */
+    function renderSongs() {
+      const list = getFilteredSongs();
+
+      // Update live song counter
+      songCountEl.textContent = list.length;
+      songCountLabelEl.textContent = list.length === 1 ? "song" : "songs";
+
+      // Show empty state if no matches
+      if (list.length === 0) {
+        songGridEl.innerHTML = "";
+        emptyStateEl.classList.remove("hidden");
+
+        if (searchQuery.trim() !== "") {
+          emptyTitleEl.textContent = `No songs found for "${searchQuery.trim()}"`;
+          emptyMessageEl.innerHTML =
+            'Try another search term, or use a <span class="text-red-400 font-semibold">€10 Free Choice</span> donation to request any singable song!';
+        } else {
+          emptyTitleEl.textContent = `No songs added in ${activeCategory} yet`;
+          emptyMessageEl.innerHTML =
+            'Check back soon — or use a <span class="text-red-400 font-semibold">€10 Free Choice</span> donation to request any singable song!';
+        }
+        return;
+      }
+
+      emptyStateEl.classList.add("hidden");
+
+      songGridEl.innerHTML = list
+        .map((song, idx) => {
+          const badgeStyle =
+            CATEGORY_BADGE_STYLES[song.category] ||
+            "bg-red-950/90 text-red-300 border-red-700/60";
+          const copyValue = `${song.artist} - ${song.title}`;
+
+          return `
+            <article class="song-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-start justify-between gap-3 mb-3">
+                  <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badgeStyle}">
+                    ${escapeHtml(song.category)}
+                  </span>
+                  ${
+                    Array.isArray(song.extraTags) && song.extraTags.length > 0
+                      ? `<span class="text-[11px] font-medium text-stone-500">${song.extraTags.map(escapeHtml).join(" · ")}</span>`
+                      : ""
+                  }
+                </div>
+
+                <h3 class="font-display font-bold text-lg text-white leading-snug mb-1">
+                  ${escapeHtml(song.title)}
+                </h3>
+                <p class="text-sm text-stone-400 font-medium">
+                  ${escapeHtml(song.artist)}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                data-copy="${escapeHtml(copyValue)}"
+                class="copy-btn w-full inline-flex items-center justify-center gap-2 rounded-xl bg-red-950/50 hover:bg-red-700/90 active:bg-red-800 border border-red-800/60 hover:border-red-500 px-4 py-2.5 text-xs sm:text-sm font-semibold text-red-100 hover:text-white transition cursor-pointer"
+                aria-label="Copy ${escapeHtml(copyValue)} for donation"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+                <span>Copy for Donation</span>
+              </button>
+            </article>
+          `;
+        })
+        .join("");
+
+      // Attach click handlers to all Copy buttons
+      songGridEl.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          copySongToClipboard(btn.dataset.copy);
+        });
+      });
+    }
+
+    // Event Listeners
+    searchInputEl.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtnEl.classList.toggle("hidden", searchQuery.length === 0);
+      renderSongs();
+    });
+
+    clearSearchBtnEl.addEventListener("click", () => {
+      searchQuery = "";
+      searchInputEl.value = "";
+      clearSearchBtnEl.classList.add("hidden");
+      searchInputEl.focus();
+      renderSongs();
+    });
+
+    sortSelectEl.addEventListener("change", (e) => {
+      sortMode = e.target.value;
+      renderSongs();
+    });
+
+    resetFiltersBtnEl.addEventListener("click", () => {
+      activeCategory = "All";
+      searchQuery = "";
+      searchInputEl.value = "";
+      clearSearchBtnEl.classList.add("hidden");
+      renderCategoryFilters();
+      renderSongs();
+    });
+
+    // Initial Render
+    renderCategoryFilters();
+    renderSongs();
+  </script>
+</body>
+</html>
